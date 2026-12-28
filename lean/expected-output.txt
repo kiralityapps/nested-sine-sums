@@ -1,0 +1,26 @@
+(warnings and intermediate messages left out)
+info: SineSum/Audit.lean:2:0: SineSum.sine_sum_lower_bound : ∀ (n : ℕ),
+  1 ≤ n →
+    ∀ (x : ℝ),
+      0 < x →
+        x < Real.pi → 1 / 2 * (Real.sin x * (1 + Real.cos x)) < ∑ k ∈ Finset.Icc 1 n, Real.sin (Real.sin (↑k * x)) / ↑k
+info: SineSum/Audit.lean:3:0: SineSum.alzer : ∀ (n : ℕ),
+  1 ≤ n → ∀ (x : ℝ), 0 < x → x < Real.pi → 0 < ∑ k ∈ Finset.Icc 1 n, Real.sin (Real.sin (↑k * x)) / ↑k
+info: SineSum/Audit.lean:4:0: SineSum.half_is_best : ∀ (c : ℝ),
+  1 / 2 < c →
+    ∃ x,
+      0 < x ∧
+        x < Real.pi ∧ ∑ k ∈ Finset.Icc 1 1, Real.sin (Real.sin (↑k * x)) / ↑k < c * (Real.sin x * (1 + Real.cos x))
+info: SineSum/Audit.lean:5:0: 'SineSum.sine_sum_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SineSum/Audit.lean:6:0: 'SineSum.alzer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SineSum/Audit.lean:7:0: 'SineSum.half_is_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SineSum/Audit.lean:8:0: 'SineSum.A_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SineSum/Audit.lean:9:0: 'SineSum.M_checks' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cutoffs/Cutoff.lean:53:0: 'SineSum.nested_sine_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cutoffs/Cutoff.lean:54:0: 'SineSum.nested_sine_cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cutoffs/FinalAudit.lean:9:0: 'final_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cutoffs/FinalAudit.lean:10:0: final_statement : ∀ (r : ℕ),
+  1 ≤ r →
+    ((∀ (n : ℕ), 1 ≤ n → ∀ (x : ℝ), 0 < x → x < Real.pi → 0 < ∑ k ∈ Finset.Icc 1 n, Real.sin^[r] (↑k * x) / ↑k) ↔
+      r ≤ 36)
+Build completed successfully (18519 jobs).

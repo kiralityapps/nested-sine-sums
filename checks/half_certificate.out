@@ -1,0 +1,5 @@
+A,B exact ok n=2..20  26.2s
+D exact ok, slack x1.258
+C interval ok; smallest margins 0.1183 0.0385 28.4s
+C ends ok
+ALL CHECKS PASSED 28.4s

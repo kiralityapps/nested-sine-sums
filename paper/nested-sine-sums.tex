@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Nested sine sums: a sharp lower bound and a sharp cutoff}
+\author{Chris Giavarini}
+\date{Preprint, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+H. Alzer conjectured that $\sum_{k=1}^{n}\frac{\sin(\sin kx)}{k}>0$ for every $n\ge 1$ and $0<x<\pi$. R. B. Paris recorded the conjecture in 2020 and gave strong arguments for it, and a machine-written formal proof that completes his argument was published in December 2026. We prove the stronger inequality $\sum_{k=1}^{n}\frac{\sin(\sin kx)}{k}>\frac{1}{2}\sin x\,(1+\cos x)$, in which the constant $\frac{1}{2}$ is best possible. The proof is computer-assisted, and the result is also formally verified in Lean. We also give a short proof by hand with the constant $\frac{1}{40}$. Finally, we determine how many sines can be nested: with the sine applied $r$ times to $kx$, all the sums are positive on $(0,\pi)$ if and only if $r\le 36$. This is also verified in Lean.
+\end{abstract}
+
+\section{Introduction}
+The classical Fej\'er--Jackson inequality \cite{jackson,gronwall} says that
+\[ s_n(t)=\sum_{k=1}^{n}\frac{\sin kt}{k}>0\qquad(n\ge 1,\ 0<t<\pi). \]
+Paris \cite{paris} studied related sums in which the sine or cosine is applied twice. He recorded the following conjecture of H. Alzer: for all $n\ge 1$ and $0<x<\pi$,
+\[ S_n(x)=\sum_{k=1}^{n}\frac{\sin(\sin kx)}{k}>0. \]
+Write
+\[ L(x)=\sin x\,(1+\cos x)=\sin x+\frac{1}{2}\sin 2x . \]
+
+\textbf{Earlier work.} Paris expanded $S_n(x)$ in the classical sums $s_n(x),s_n(3x),s_n(5x),\dots$ with Bessel function coefficients, kept the leading terms and bounded the rest. He observed that $s_2=L$ is the lowest of the curves $s_n$, $n\ge 2$, near both ends of the interval. From this he obtained positivity on intervals whose ends approach $0$ and $\pi$. Some of the properties of $s_n$ that he used were read off from graphs, and he did not claim a proof. In December 2026 Google DeepMind published a large collection of machine-written Lean formalizations of papers. The one for Paris's paper \cite{deepmind} proves the missing properties, completes his argument and states the conjecture as a theorem. It is the earliest proof we know of. We found it only after our own proofs were finished. We have read its statement and final step, but we have not compiled it.
+
+\textbf{What is added here.} We use the same expansion and the same kind of tail bound, but we compare $S_n$ with $L$ on the whole interval. This gives an explicit lower bound in place of positivity, and it identifies the best constant.
+
+\begin{theorem}
+For all $n\ge 1$ and $0<x<\pi$, $S_n(x)\ge\frac{1}{40}L(x)>0$.
+\end{theorem}
+
+\begin{theorem}
+For all $n\ge 1$ and $0<x<\pi$, $S_n(x)>\frac{1}{2}L(x)$. The constant $\frac{1}{2}$ is best possible.
+\end{theorem}
+
+The conjecture also raises the question of how often the sine can be repeated. The answer is a definite number.
+
+\begin{theorem}
+Let $r\ge 1$, and let $\sigma_r$ be the sine applied $r$ times. Then $\sum_{k=1}^{n}\frac{\sigma_r(kx)}{k}>0$ for all $n\ge 1$ and $0<x<\pi$ if and only if $r\le 36$.
+\end{theorem}
+
+For $r=1$ the positivity is the Fej\'er--Jackson inequality, and for $r=2$ it is Alzer's conjecture. For $r\ge 3$ we found no earlier statement in our search.
+
+Theorem 1 is proved by hand in Section 3. Theorem 2 contains it, but its proof in Section 4 uses exact computer algebra and interval arithmetic for finitely many checks. Theorem 3 is treated in Section 5. In the expansion of $S_n(x)$ the first term is positive and dominates. The only difficulty is near $x=\pi$, where the first term is itself small. Vietoris' theorem gives a lower bound there that does not depend on $n$. Other explicit lower bounds for $s_n$ with $n\ge 2$ are due to Tur\'an and to Alzer and Koumandos; they are quoted in \cite{alzerkwong}.
+
+\section{Three lemmas}
+\begin{lemma}
+For all real $t$ and all $n\ge 1$, $|s_n(t)|\le B$, where $B=2.7245$.
+\end{lemma}
+\begin{proof}
+The function $s_n$ is odd, has period $2\pi$, vanishes at $\pi$ and is positive on $(0,\pi)$, so it suffices to bound it above for $0<t<\pi$. Put $N=n+\frac{1}{2}$ and $y=\pi-t$. Since $s_n'(t)=-\frac{1}{2}+\frac{\sin Nt}{2\sin(t/2)}$, integrating from $t$ to $\pi$ gives
+\[ s_n(t)=\frac{y}{2}-(-1)^n\int_0^y\frac{\cos Nu}{2\cos(u/2)}\,du . \]
+The factor $\frac{1}{2\cos(u/2)}$ is positive and increasing on $[0,y]$. By the second mean value theorem the integral is at most $\frac{1}{2\cos(y/2)}\cdot\frac{2}{N}=\frac{1}{N\sin(t/2)}\le\frac{\pi}{Nt}$ in absolute value. Hence $s_n(t)\le\frac{\pi}{2}+\frac{\pi}{Nt}$. Also $s_n(t)\le nt\le Nt$. If $Nt\le B$, the second bound gives the claim. If $Nt>B$, the first gives $s_n(t)<\frac{\pi}{2}+\frac{\pi}{B}\le B$, because $B^2-\frac{\pi}{2}B-\pi>0$.
+\end{proof}
+
+\begin{lemma}
+For all $n\ge 2$ and $0<x<\pi$, $s_n(x)\ge\frac{1}{3}L(x)$.
+\end{lemma}
+\begin{proof}
+Note that $L=s_2$, and $s_2>0$ on $(0,\pi)$, so the case $n=2$ is clear. Let $n\ge 3$. Then
+\[ s_n(x)-\frac{1}{3}L(x)=\frac{2}{3}\sin x+\frac{1}{3}\sin 2x+\sum_{k=3}^{n}\frac{\sin kx}{k}. \]
+Vietoris' theorem \cite{vietoris,askey} states that $\sum_{k=1}^{n}a_k\sin kx>0$ on $(0,\pi)$ whenever $a_1\ge a_2\ge\dots\ge a_n>0$ and $2k\,a_{2k}\le(2k-1)\,a_{2k-1}$ for all $k\ge 1$ with $2k\le n$. The coefficients here are $\frac{2}{3},\frac{1}{3},\frac{1}{3},\frac{1}{4},\frac{1}{5},\dots$. They are positive and do not increase. The second condition holds with equality for every $k$: for $k=1$ it reads $2\cdot\frac{1}{3}=1\cdot\frac{2}{3}$, and for $k\ge 2$ both sides equal $1$.
+\end{proof}
+
+\begin{lemma}
+Let $J_m=J_m(1)$ be the value at $1$ of the Bessel function of order $m$. Then
+\[ S_n(x)=2\sum_{m\ \mathrm{odd}}J_m\,s_n(mx), \]
+where $m$ runs over the positive odd integers. This is equation (4.1) of \cite{paris}. Moreover $0<J_m\le\frac{1}{2^m m!}$ and $J_1\ge\frac{7}{16}$.
+\end{lemma}
+\begin{proof}
+The Jacobi--Anger expansion \cite{dlmf} gives $\sin(\sin\theta)=2\sum_{m\ \mathrm{odd}}J_m\sin m\theta$, and this converges absolutely. Put $\theta=kx$, divide by $k$, and sum over $k\le n$. The bounds follow from the power series
+\[ J_m(1)=\sum_{j\ge 0}\frac{(-1)^j}{2^{m+2j}\,j!\,(m+j)!}, \]
+which is alternating with decreasing terms. For $m=1$ the first two terms give $J_1\ge\frac{1}{2}-\frac{1}{16}=\frac{7}{16}$.
+\end{proof}
+
+\section{Proof of Theorem 1}
+\textbf{The case $n=1$.} Let $u=\sin x$, so $0<u\le 1$. Then $\sin u\ge u-\frac{u^3}{6}\ge\frac{5}{6}u$. Since $L(x)\le 2u$, we get $S_1(x)\ge\frac{5}{12}L(x)$.
+
+\textbf{The case $n\ge 2$: signs.} Let $\delta=\min(x,\pi-x)$, so $0<\delta\le\frac{\pi}{2}$. Let $m$ be odd with $m\delta<\pi$. If $\delta=x$, then $mx$ lies in $(0,\pi)$. If $\delta=\pi-x$, then $s_n(mx)=s_n(\pi-m\delta)$, because $m\pi$ and $\pi$ differ by a multiple of $2\pi$, and $\pi-m\delta$ lies in $(0,\pi)$. In both cases $s_n(mx)>0$ by the Fej\'er--Jackson inequality.
+
+Let $M$ be the smallest odd integer with $M\ge 3$ and $M\delta\ge\pi$. All terms of Lemma 3 with $m<M$ are positive. We keep only the term $m=1$, and bound the terms with $m\ge M$ by Lemma 1. With Lemma 2 this gives
+\[ \frac{1}{2}S_n(x)\ge\frac{7}{48}L(x)-B\,R_M,\qquad R_M=\frac{1}{2^M M!}\cdot\frac{1}{1-\frac{1}{4(M+1)(M+2)}} . \tag{1} \]
+Here $R_M$ bounds $\sum J_m$ over odd $m\ge M$, because consecutive bounds $\frac{1}{2^m m!}$ have ratio $\frac{1}{4(m+1)(m+2)}$, which decreases in $m$.
+
+\textbf{The case $M=3$.} Now $\frac{\pi}{3}\le x\le\frac{2\pi}{3}$. Since $L'(x)=\cos x+\cos 2x=2\cos\frac{3x}{2}\cos\frac{x}{2}\le 0$ on this interval, $L(x)\ge L(\frac{2\pi}{3})=\frac{\sqrt{3}}{4}$. Also $B\,R_3=\frac{2.7245}{48}\cdot\frac{80}{79}<0.05748$, so $B\,R_3<0.1328\,L(x)$. As $\frac{7}{48}>0.1458$, (1) gives $S_n(x)\ge 0.026\,L(x)>\frac{1}{40}L(x)$.
+
+\textbf{The case $M\ge 5$.} Now $\delta\ge\frac{\pi}{M}$. We have $L(x)\ge\sin\delta\,(1-\cos\delta)$, with equality if $\delta=\pi-x$. Since the sine is concave on $[0,\frac{\pi}{2}]$, we have $\sin\delta\ge\frac{2\delta}{\pi}$ and $\sin\frac{\delta}{2}\ge\frac{\sqrt{2}\,\delta}{\pi}$. The second bound gives $1-\cos\delta=2\sin^2\frac{\delta}{2}\ge\frac{4\delta^2}{\pi^2}$. Therefore
+\[ L(x)\ge\frac{8\delta^3}{\pi^3}\ge\frac{8}{M^3},\qquad\text{so}\qquad B\,R_M\le\frac{B\,R_M M^3}{8}\,L(x). \]
+For $M=5$ the factor $\frac{1}{8}B\,R_M M^3$ is less than $0.0112$. Passing from $M$ to $M+2$ multiplies it by at most $\frac{(7/5)^3}{4\cdot 6\cdot 7}<1$, so it is less than $0.0112$ for every odd $M\ge 5$. By (1), $S_n(x)\ge 2(0.1458-0.0112)\,L(x)>\frac{1}{4}L(x)$. This completes the proof. \qed
+
+\section{Proof of Theorem 2}
+\textbf{The constant is best possible.} As $x\to 0$ we have $\frac{S_1(x)}{L(x)}=\frac{\sin(\sin x)}{\sin x\,(1+\cos x)}\to\frac{1}{2}$.
+
+\textbf{The case $n=1$.} Put $u=\sin x$ and $h=\sin^2\frac{x}{2}$. Then $u^2=4h(1-h)$ and $\frac{1}{2}(1+\cos x)=1-h$. Hence $\frac{\sin u}{u}\ge 1-\frac{u^2}{6}\ge 1-\frac{2}{3}h>1-h$, which is the claim.
+
+The Vietoris bound in Lemma 2 is replaced by a sharper one.
+
+\begin{lemma}
+For all $n\ge 2$ and $0<x<\pi$, $s_n(x)>\frac{3}{5}L(x)$.
+\end{lemma}
+\begin{proof}
+Let $2\le n\le 20$. Then $\frac{s_n(x)}{\sin x}-\frac{3}{5}(1+\cos x)$ is a polynomial in $c=\cos x$ with rational coefficients. If $n$ is even it is divisible by $1+c$, and we divide this factor out. Exact root counting shows that the resulting polynomial has no zero in $[-1,1]$ and is positive there.
+
+Let $n\ge 21$, and put $N=n+\frac{1}{2}$ and $y=\pi-x$. We start from the formula in the proof of Lemma 1,
+\[ s_n(x)=\frac{y}{2}-(-1)^n I,\qquad I=\int_0^y\frac{\cos Nu}{2\cos(u/2)}\,du . \]
+Integration by parts gives $|I|\le\frac{1}{N}(\frac{1}{\sin(x/2)}-\frac{1}{2})$, so
+\[ s_n(x)\ge\frac{\pi-x}{2}-\frac{1}{N}(\frac{1}{\sin(x/2)}-\frac{1}{2}) . \tag{2} \]
+Sadov \cite{sadov} has a sharper estimate of this type, but (2) is enough here. There are five ranges.
+
+(a) If $x\le\frac{\pi}{n}$, then $\sin kx\ge 0$ for all $k\le n$, so $s_n(x)\ge s_2(x)=L(x)$.
+
+(b) If $\frac{\pi}{n}\le x\le 0.3$, then $\frac{1}{N\sin(x/2)}<0.65$ and $\frac{3}{5}L(x)\le 0.36$. The right side of (2) exceeds $1.42-0.65>0.36$.
+
+(c) If $0.3\le x\le\pi-0.3$, the right side of (2) increases with $n$. Interval arithmetic for $N=21.5$ shows that it exceeds $\frac{3}{5}L(x)$ by more than $0.1$.
+
+(d) If $\frac{\pi}{2N}\le y\le 0.3$, then $\frac{1}{N}\le\frac{2y}{\pi}$ and $\frac{1}{\sin(x/2)}=\frac{1}{\cos(y/2)}<1.012$. Also $L(x)=\sin y\,(1-\cos y)\le\frac{y^3}{2}$, so $\frac{3}{5}L(x)\le 0.027y$. The right side of (2) is at least $(0.5-0.326)y>0.027y$.
+
+(e) Let $y\le\frac{\pi}{2N}$. If $n$ is odd, then $I\ge 0$ enters with a plus sign, so $s_n(x)\ge\frac{y}{2}>\frac{3}{5}L(x)$. If $n$ is even, then
+\[ s_n(x)=\frac{1}{2}\int_0^y(1-\frac{\cos Nu}{\cos(u/2)})\,du . \]
+Here $\cos Nu\le 1-0.39N^2u^2$ and $\frac{1}{\cos(u/2)}\le 1+\frac{u^2}{7}$, so $s_n(x)\ge\frac{1}{6}(0.39N^2-\frac{1}{7})y^3>0.3y^3\ge\frac{3}{5}L(x)$.
+\end{proof}
+
+\textbf{Outer range.} Let $n\ge 2$ and $\delta<\frac{\pi}{3}$, so $M\ge 5$. As in Section 3, but with Lemma 4 in place of Lemma 2, $S_n(x)\ge\frac{6}{5}J_1L(x)-2B\,R_M$. Since $J_1>0.44005$, it is enough that $2B\,R_M<0.028\,L(x)$. We have $L(x)\ge\frac{8}{M^3}$. For $M=5$ this holds because $2B\,R_5<0.00143$ and $0.028\cdot 0.064>0.00179$. Larger $M$ follow by the induction step of Section 3.
+
+\textbf{Middle range.} Let $n\ge 2$ and $\frac{\pi}{3}\le x\le\frac{2\pi}{3}$. Lemmas 1 and 3 give
+\[ S_n(x)\ge 2J_1s_n(x)+2J_3s_n(3x)-2B\,R_5 . \tag{3} \]
+For $2\le n\le 20$, replace $J_1$ and $J_3$ by rational bounds, and use $\frac{1}{\sin x}<1.1548$ for the constant terms. After division by $\sin x$, the claim becomes the positivity of a rational polynomial in $c$ on $[-\frac{1}{2},\frac{1}{2}]$. Exact root counting confirms it for each $n$. For $n\ge 21$, bound $s_n(x)$ by (2) and $|s_n(3x)|$ by $B$. Interval arithmetic for $N=21.5$ shows that the right side of (3) exceeds $\frac{1}{2}L(x)$ by more than $0.03$. This completes the proof. \qed
+
+\section{How many sines can be nested}
+Let $\sigma_0(t)=t$ and $\sigma_{j+1}(t)=\sin\sigma_j(t)$, so that $\sigma_r$ is the sine applied $r$ times. Put
+\[ S_n^{(r)}(x)=\sum_{k=1}^{n}\frac{\sigma_r(kx)}{k}. \]
+Then $S_n^{(1)}=s_n$ and $S_n^{(2)}=S_n$. Theorem 3 says that $S_n^{(r)}>0$ on $(0,\pi)$ for all $n\ge 1$ exactly when $r\le 36$.
+
+\textbf{More than 36 sines.} Let $\delta=\frac{\pi}{1260}$, $x=\frac{2\pi}{3}-\delta$ and $n=420$. For $1\le k\le 420$ we have $0<k\delta\le\frac{\pi}{3}$. Let $p_k=|\sin kx|$. Then
+\[ p_k=\sin(\frac{\pi}{3}+k\delta),\qquad p_k=\sin(\frac{\pi}{3}-k\delta),\qquad p_k=\sin k\delta \]
+for $k\equiv 1$, $k\equiv 2$ and $k\equiv 0$ modulo $3$, and $\sin kx$ is positive in the first case and negative in the other two. Put $c=\sin\frac{\pi}{3}$. In the first case $p_k\ge c$, and in the other two $p_k\le c$.
+
+Each $\sigma_j$ is odd, and it is increasing on $[0,1]$ with values in $[0,1]$. Since $\frac{\sin t}{t}$ decreases on $(0,1]$, one more sine changes the ratio $\frac{\sigma_j(p_k)}{\sigma_j(c)}$ in a known direction: it does not increase if $p_k\ge c$, and it does not decrease if $p_k\le c$. The first kind of term enters $S_{420}^{(r)}(x)$ with a plus sign and the second kind with a minus sign. Hence the quotient
+\[ \frac{S_{420}^{(r)}(x)}{\sigma_{r-1}(c)} \]
+does not increase when $r$ grows. For $r=37$ the sum $S_{420}^{(37)}(x)$ is about $-0.000239$, and exact integer arithmetic with rounding in the safe direction confirms that it is negative. So $S_{420}^{(r)}(x)<0$ for every $r\ge 37$. \qed
+
+\textbf{At most 36 sines.} This half was proved in Lean. The formal proof is the full proof, and what follows is an outline. For $n=1$ the claim is clear, so let $n\ge 2$. Write
+\[ \sigma_r(\theta)=\sum_{m\ \mathrm{odd}}b_m\sin m\theta,\qquad\text{so}\qquad S_n^{(r)}(x)=\sum_{m\ \mathrm{odd}}b_m\,s_n(mx), \]
+where $b_m$ depends on $r$. For $r=2$ this is Lemma 3 with $b_m=2J_m$. For each $r\le 36$ the proof computes numbers $g_m\ge 0$ for $m=1,3,\dots,69$ in integer arithmetic, one sine at a time, and bounds the total error, including all the terms left out, by
+\[ \sum_{m\ \mathrm{odd}}|b_m-g_m|\,(1.03)^m\le E_r ,\qquad g_m=0\ \text{for}\ m>69 . \]
+For $r=36$ the bound $E_r$ is about $2\cdot 10^{-9}$. It remains to bound $\sum g_m s_n(mx)$ from below in four ranges.
+
+(a) Near the ends, for $x\le\frac{203\pi}{630}$ or $x\ge\frac{544\pi}{630}$, Lemmas 1 and 4 suffice on a few subintervals. Close to an end we use instead $|s_n(mx)|\le 18m^3 s_n(x)$ for odd $m$.
+
+(b) For $n\le 30$ and $1.01\le x\le 2.715$, the sum is bounded below on 271 subintervals in integer arithmetic.
+
+(c) For $n\ge 31$ and the rest of the middle, except $\frac{2\pi}{3}-\frac{\pi}{63}<x<\frac{2\pi}{3}$, the estimate used for (2) suffices on eight subintervals.
+
+(d) Let $n\ge 31$ and $x=\frac{2\pi}{3}-\varepsilon$ with $0<\varepsilon\le\frac{\pi}{63}$. This is the only delicate range. If $m$ is not a multiple of $3$, the estimate used for (2) applies to $s_n(mx)$, after a reduction modulo $2\pi$. If $m=3j$ with $j$ odd, then $s_n(mx)=-s_n(m\varepsilon)$, and with $N=n+\frac{1}{2}$ and $\mathrm{Si}(z)=\int_0^z\frac{\sin u}{u}\,du$ we have
+\[ s_n(t)\le\mathrm{Si}(Nt)-\frac{t}{2}+\frac{t^2}{44}\qquad(0\le t\le\frac{6}{5}) . \]
+With $T=N\varepsilon$, the multiples of $3$ up to $21$ therefore cost at most $\Phi(T)=\sum g_{3j}\,\mathrm{Si}(3jT)$, summed over $j=1,3,5,7$. Since $g_3\ge 3g_9+5g_{15}+7g_{21}$ and $|\sin ju|\le j\sin u$ for $0\le u\le\pi$, the function $\Phi$ increases on $[0,\frac{\pi}{3}]$. For $T\ge\frac{\pi}{3}$ we use $\mathrm{Si}(z)\le\mathrm{Si}(j\pi)$ for $z\ge j\pi$ and $j$ odd. So $\Phi(T)\le\sum g_{3j}\,\mathrm{Si}(j\pi)$ for all $T>0$. For $r$ close to $36$ a separate, smaller bound on $\Phi(T)$ is needed for $T\le 0.62$. What remains are inequalities between the numbers $g_m$ for each $r\le 36$, and they are checked in integers.
+
+\textbf{Why 36.} As $n\to\infty$ with $N\varepsilon=\frac{\pi}{3}$, the sum $S_n^{(r)}(\frac{2\pi}{3}-\varepsilon)$ tends to
+\[ G_r=\frac{\pi}{6}(\sum_{m\equiv 1}b_m-\sum_{m\equiv 5}b_m)-\sum_{m\equiv 3}b_m\,\mathrm{Si}(\frac{m\pi}{3}), \]
+with congruences modulo $6$. Numerically $G_{36}$ is about $0.00031$ and $G_{37}$ is about $-0.00106$. The sign change between them agrees with the cutoff. This paragraph is an explanation and is not used in the proof.
+
+\section{Remarks}
+\textbf{The infinite series.} By Lemmas 1 and 3 and dominated convergence, $S_n(x)$ converges as $n\to\infty$. The limit is at least $\frac{1}{2}L(x)$, so it is positive on $(0,\pi)$.
+
+\textbf{The computer checks for Theorem 2.} They consist of 38 exact root counts for rational polynomials of degree at most 59 and two interval-arithmetic checks in one variable. The script takes about half a minute and accompanies this paper. In a separate floating-point computation for $2\le n\le 3000$, the smallest value of $\frac{S_n(x)}{L(x)}$ was about $0.5039$, at $n=3$.
+
+\textbf{Formal verification.} Theorem 2, its corollary $S_n(x)>0$ and the optimality of $\frac{1}{2}$ have been proved in Lean 4 (version 4.37.1) with the library Mathlib. The formal proof uses only Lean's standard axioms, and its kernel carries out the finite checks. It follows Section 4 with small changes and does not need the theorems of Fej\'er--Jackson and Vietoris. Theorem 3 has been proved in Lean in the same way, in both directions, with the same axioms. For $3\le r\le 36$ the formal proof is the only complete proof we have. The proof in Section 3 was not formalized. The Lean files accompany this paper. They were written independently of \cite{deepmind}, which proves $S_n(x)>0$ but contains neither the bound $\frac{1}{2}L(x)$ nor sums with more than two nested sines.
+
+\section*{Use of AI tools}
+The proofs, including the formal one, were found and checked with substantial help from an AI system (Claude, made by Anthropic).
+
+\begin{thebibliography}{99}
+\bibitem{alzerkwong} H. Alzer and M. K. Kwong, Sharp inequalities for sine polynomials, Publ. Math. Debrecen 100 (2022), 185--203.
+\bibitem{askey} R. Askey and J. Steinig, Some positive trigonometric sums, Trans. Amer. Math. Soc. 187 (1974), 295--307.
+\bibitem{deepmind} Google DeepMind, Formal Papers 2020, folder arxiv/2012.01423, theorem fejerSinSinSum\_pos in the file SinSinPositivity.lean, github.com/google-deepmind/formal-papers-2020, commit 85224ec, 5 December 2026.
+\bibitem{gronwall} T. H. Gronwall, \"Uber die Gibbssche Erscheinung und die trigonometrischen Summen $\sin x+\frac{1}{2}\sin 2x+\dots+\frac{1}{n}\sin nx$, Math. Ann. 72 (1912), 228--243.
+\bibitem{jackson} D. Jackson, \"Uber eine trigonometrische Summe, Rend. Circ. Mat. Palermo 32 (1911), 257--262.
+\bibitem{dlmf} F. W. J. Olver, D. W. Lozier, R. F. Boisvert and C. W. Clark (eds.), NIST Handbook of Mathematical Functions, Cambridge University Press, 2010, Section 10.12.
+\bibitem{paris} R. B. Paris, On some Fej\'er-type trigonometric sums, arXiv:2012.01423 (2020).
+\bibitem{sadov} S. Sadov, Around the Fej\'er--Jackson inequality: Tight bounds for certain oscillatory functions via Laplace transform representations, arXiv:2512.23001 (2025).
+\bibitem{vietoris} L. Vietoris, \"Uber das Vorzeichen gewisser trigonometrischer Summen, Sitzungsber. \"Osterr. Akad. Wiss. 167 (1958), 125--135.
+\end{thebibliography}
+\end{document}
