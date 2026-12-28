@@ -9,9 +9,11 @@ For which r is the total always positive, for every n ≥ 1 and every x strictly
 
 For two nested sines there is also a sharp lower bound: for every n ≥ 1 and 0 < x < π,
 
-$$\sum_{k=1}^{n}\frac{\sin(\sin kx)}{k} > \frac{1}{2}\,\sin x\,(1+\cos x),$$
+```math
+\sum_{k=1}^{n}\frac{\sin(\sin(kx))}{k} > \frac{1}{2}\sin(x)\left(1+\cos(x)\right)
+```
 
-and the constant 1/2 cannot be improved.
+The constant 1/2 cannot be improved.
 
 Both results are proved in Lean 4. The paper is [paper/nested-sine-sums.pdf](paper/nested-sine-sums.pdf).
 
