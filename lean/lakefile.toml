@@ -1,5 +1,5 @@
 name = "sinesum"
-defaultTargets = ["SineSum", "Cutoffs"]
+defaultTargets = ["SineSum", "Cutoffs", "GrowDepth"]
 
 [[require]]
 name = "mathlib"
@@ -11,3 +11,6 @@ name = "SineSum"
 
 [[lean_lib]]
 name = "Cutoffs"
+
+[[lean_lib]]
+name = "GrowDepth"

@@ -23,4 +23,7 @@ info: Cutoffs/FinalAudit.lean:10:0: final_statement : ∀ (r : ℕ),
   1 ≤ r →
     ((∀ (n : ℕ), 1 ≤ n → ∀ (x : ℝ), 0 < x → x < Real.pi → 0 < ∑ k ∈ Finset.Icc 1 n, Real.sin^[r] (↑k * x) / ↑k) ↔
       r ≤ 36)
-Build completed successfully (18519 jobs).
+info: GrowDepth/FinalAudit.lean:10:0: 'growing_depth_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: GrowDepth/FinalAudit.lean:11:0: growing_depth_statement : ∀ (n : ℕ),
+  1 ≤ n → ∀ (x : ℝ), 0 < x → x < Real.pi → 0 < ∑ k ∈ Finset.Icc 1 n, Real.sin^[k] (↑k * x) / ↑k
+Build completed successfully (18551 jobs).

@@ -1,0 +1,156 @@
+% The Lean statement in Section 7 contains Unicode symbols: compile with LuaLaTeX and a font that has them.
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,graphicx}
+\usepackage[margin=1.1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Positive sine sums with growing nesting depth}
+\author{Chris Giavarini}
+\date{Preprint, December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $\sigma_k$ be the sine applied $k$ times. We prove that $\sum_{k=1}^{n}\frac{\sigma_k(kx)}{k}>0$ for every $n\ge 1$ and $0<x<\pi$. The number of nested sines grows with the term and has no upper limit. This contrasts with sums in which every term has the same depth $r$: those are positive for all $n$ and $x$ only when $r\le 36$. The ends of the interval are treated by hand, and the middle by a finite computation in exact integer arithmetic. The whole proof has been verified in Lean.
+\end{abstract}
+
+\section{Introduction}
+Put $\sigma_0(z)=z$ and $\sigma_{j+1}(z)=\sin\sigma_j(z)$, so that $\sigma_r$ is the sine applied $r$ times. The classical Fej\'er--Jackson inequality \cite{jackson,gronwall} says that $\sum_{k=1}^{n}\frac{\sin kx}{k}>0$ for all $n\ge 1$ and $0<x<\pi$. H. Alzer conjectured that this stays true with $\sin(\sin kx)$ in place of $\sin kx$. Paris recorded the conjecture in 2020 \cite{paris}, and the earliest proof we know of is a formal one published by Google DeepMind in December 2026 \cite{deepmind}. In \cite{nested} we showed that the sums $\sum_{k=1}^{n}\frac{\sigma_r(kx)}{k}$ with a fixed depth $r$ are positive for all $n\ge 1$ and $0<x<\pi$ if and only if $r\le 36$.
+
+Here the depth is not fixed. The first term has one sine, the second has two, the third has three, and so on:
+\[ S_n(x)=\sum_{k=1}^{n}\frac{\sigma_k(kx)}{k}=\sin x+\frac{\sin(\sin 2x)}{2}+\frac{\sin(\sin(\sin 3x))}{3}+\dots \]
+
+\begin{theorem}
+For all $n\ge 1$ and $0<x<\pi$, $S_n(x)>0$.
+\end{theorem}
+
+So there is no cutoff here, although from the 37th term on every term is nested more deeply than a fixed depth allows. We found no earlier statement of this result. Our search covered the usual databases, but not the full text of every paper.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.7\textwidth]{growing-depth-figure.png}
+\caption{The sums $S_n(x)$ for five values of $n$. For $n=1000$ the curve is very steep at some angles, such as $120$ degrees, but the limit is continuous (Section 8).}
+\end{figure}
+
+\textbf{Outline.} Nesting makes the terms small: $|\sigma_k|$ is at most $\sqrt{3/k}$, so the $k$th term is at most $\sqrt{3}\,k^{-3/2}$ and the sum of all later terms can be bounded. Section 2 collects facts about $\sigma_k$, and Section 3 bounds the tails. Sections 4 and 5 treat $x\le\frac{1}{20}$ and $x\ge\pi-\frac{1}{50}$ by hand. Section 6 treats the rest by computer. Section 7 describes the formal proof.
+
+\section{The nested sine}
+Let $q(v)=\frac{1}{\sin^2 v}-\frac{1}{v^2}$ for $0<v<\pi$. For $0<z<\pi$ all the numbers $\sigma_j(z)$ lie in $(0,\pi)$, and adding up the changes from one sine to the next gives
+\[ \frac{1}{\sigma_k(z)^2}=\frac{1}{z^2}+\sum_{j=0}^{k-1}q(\sigma_j(z)) . \tag{1} \]
+We need the following facts about $q$:
+\[ q\ge\frac{1}{3}\ \text{on}\ (0,1],\qquad q\le 0.43\ \text{on}\ (0,\frac{9}{10}],\qquad q\le 0.51\ \text{on}\ (0,\frac{6}{5}], \tag{2} \]
+and $q$ is nondecreasing on $(0,\frac{9}{10}]$. The first three follow from $v-\frac{v^3}{6}\le\sin v\le v-\frac{v^3}{6}+\frac{v^5}{120}$. For the monotonicity,
+\[ q'(v)=\frac{2(\sin^3 v-v^3\cos v)}{v^3\sin^3 v}\ge 0, \]
+because $\sin^3 v\ge(v-\frac{v^3}{6})^3\ge v^3(1-\frac{v^2}{2}+\frac{v^4}{24})\ge v^3\cos v$.
+
+\begin{lemma}
+Let $k\ge 1$. (a) For all real $z$, $|\sigma_k(z)|\le\sqrt{\frac{3}{k+2}}\le\sqrt{\frac{3}{k}}$. (b) On $[0,\frac{\pi}{2}]$ the function $\sigma_k$ is nondecreasing, and on $[\frac{\pi}{2},\pi]$ it is nonincreasing. If $1\le p\le k$ and $0\le u\le v\le\frac{\pi}{2}$, then $\sigma_k(v)-\sigma_k(u)\le\sigma_p(v)-\sigma_p(u)$. (c) The quotient $\frac{\sigma_k(z)}{z}$ is nonincreasing on $(0,\pi]$. (d) If $0<u\le v\le\frac{9}{10}$, then $\frac{1}{\sigma_k(u)^2}-\frac{1}{\sigma_k(v)^2}\le\frac{1}{u^2}-\frac{1}{v^2}$.
+\end{lemma}
+\begin{proof}
+(a) Since $\sigma_k$ is odd and $|\sigma_k(z+\pi)|=|\sigma_k(z)|$, we may take $0<z<\pi$. In (1) the first step gives $\frac{1}{\sigma_1(z)^2}\ge 1$. After it all values lie in $(0,1]$, so by (2) each of the other $k-1$ steps adds at least $\frac{1}{3}$. The total is at least $\frac{k+2}{3}$.
+
+(b) The first sine rises on $[0,\frac{\pi}{2}]$ and falls on $[\frac{\pi}{2},\pi]$. Its values lie in $[0,1]$, where each further sine preserves the order. The last claim holds because $|\sin s-\sin t|\le|s-t|$.
+
+(c) Since $\frac{\sin t}{t}$ decreases on $(0,\pi]$, this is clear for $k=1$. On $(0,\frac{\pi}{2}]$ write $\frac{\sigma_{k+1}(z)}{z}=\frac{\sin\sigma_k(z)}{\sigma_k(z)}\cdot\frac{\sigma_k(z)}{z}$ and use induction. On $[\frac{\pi}{2},\pi]$ the function $\sigma_k$ itself does not increase.
+
+(d) Subtract (1) for $v$ from (1) for $u$. Since $\sigma_j(u)\le\sigma_j(v)\le\frac{9}{10}$ and $q$ is nondecreasing there, the sums contribute at most $0$.
+\end{proof}
+
+\section{Tails}
+\begin{lemma}
+For all real $x$ and $n\ge N\ge 1$, $|S_n(x)-S_N(x)|\le\frac{2\sqrt{3}}{\sqrt{N}}$.
+\end{lemma}
+\begin{proof}
+By Lemma 1(a) the $k$th term is at most $\sqrt{3}\,k^{-3/2}$ in absolute value, and $k^{-3/2}\le 2(\frac{1}{\sqrt{k-1}}-\frac{1}{\sqrt{k}})$ for $k\ge 2$.
+\end{proof}
+
+Near $\pi$ this is not enough, and we use that the signs alternate. Let $x=\pi-y$ with $0<y<\pi$, and put $a_k=\frac{\sigma_k(ky)}{k}$. Then $\sigma_k(kx)=(-1)^{k+1}\sigma_k(ky)$, so
+\[ S_n(\pi-y)=a_1-a_2+a_3-\dots+(-1)^{n+1}a_n . \tag{3} \]
+
+\begin{lemma}
+Let $0<y<\pi$.
+(a) If $(k+1)y\le\pi$, then $0\le a_{k+1}\le a_k$. If $ny\le\pi$, then $S_n(\pi-y)>0$, and $S_n(\pi-y)\ge S_p(\pi-y)$ for every even $p\le n$.
+(b) If $m\ge 1$ and $m\pi\le(N+1)y$, then for all $n\ge N$
+\[ |S_n(\pi-y)-S_N(\pi-y)|\le\sqrt{3}\,(\frac{y}{\pi})^{3/2}\,\frac{2m+\frac{3}{2}}{m^{3/2}} . \]
+(c) If $p$ is even and $py\le\pi$, then $S_n(\pi-y)\ge S_p(\pi-y)-\frac{7\sqrt{3}}{2}(\frac{y}{\pi})^{3/2}$ for all $n\ge p$.
+\end{lemma}
+\begin{proof}
+(a) We have $a_k=y\cdot\frac{\sigma_k(ky)}{ky}$. Going from $k$ to $k+1$ increases the argument and adds a sine, and neither increases the quotient, by Lemma 1(c) and $\sin t\le t$. In (3) the terms after an even $p$ can therefore be grouped in pairs that are at least $0$. Finally $S_1(\pi-y)=\sin y>0$, and $S_2(\pi-y)=\sin y-\frac{1}{2}\sin(\sin 2y)\ge\sin y\,(1-\cos y)>0$ if $2y\le\pi$.
+
+(b) First take only indices $k_0\le k\le k_1$ with $j\pi\le ky\le(j+1)\pi$ for one $j\ge 1$. Let $z_k=ky-j\pi$ and $b_k=\frac{\sigma_k(z_k)}{k}\ge 0$, so that $a_k=(-1)^j b_k$. Let
+\[ U_k=\frac{1}{k_0}\,\sigma_{k_0}(\min(z_k,\frac{\pi}{2})) , \]
+which is nondecreasing in $k$. Then $b_{k_0}\le U_{k_0}$, and
+\[ b_{k+1}-b_k\le U_{k+1}-U_k . \tag{4} \]
+Indeed $b_{k+1}\le\frac{1}{k}\sigma_k(z_{k+1})$. If $z_k\ge\frac{\pi}{2}$, then $b_{k+1}\le b_k$ by Lemma 1(b). If $z_k\le\frac{\pi}{2}$, then the rise of $\frac{1}{k}\sigma_k$ is at most the rise of $\frac{1}{k_0}\sigma_{k_0}$, again by Lemma 1(b). Now let $P_k=b_k-b_{k-1}+\dots$, going down to $b_{k_0}$ with alternating signs. Then $P_{k+1}=b_{k+1}-P_k$, and (4) gives $b_k-U_k\le P_k\le U_k$ by induction. So the alternating sum over these indices is at most $U_{k_1}\le\sqrt{3}\,k_0^{-3/2}\le\sqrt{3}\,(\frac{y}{j\pi})^{3/2}$ in absolute value. Summing over $j\ge m$ and using $\sum_{j\ge m}j^{-3/2}\le m^{-3/2}+2m^{-1/2}$ gives the claim, with a little room.
+
+(c) Let $K$ be the largest integer with $Ky\le\pi$. For $n\le K$ use (a). For $n>K$ use $S_K(\pi-y)\ge S_p(\pi-y)$ and (b) with $m=1$ and $N=K$.
+\end{proof}
+
+\section{Near 0}
+\begin{lemma}
+If $0<x\le\frac{1}{20}$, then $S_n(x)>0$ for all $n\ge 1$.
+\end{lemma}
+\begin{proof}
+If $nx\le\pi$, all terms are at least $0$ and the first is positive. Let $nx>\pi$, and let $K$ and $L$ be the largest integers with $Kx\le\pi$ and $Lx\le\frac{6}{5}$. The terms with $L<k\le K$ are at least $0$, so by Lemma 2
+\[ S_n(x)\ge S_L(x)-\frac{2\sqrt{3}}{\sqrt{K}} . \]
+Put $\xi=x^{1/3}$, so $\xi\le 0.369$, and $H(v)=\frac{bv}{v+b}$ with $b=\frac{13}{5}$. Let $k\le L$ and $v=k\xi^2$. By (1) and (2), $\frac{1}{\sigma_k(kx)^2}\le\frac{1}{(kx)^2}+0.51k$. Since $k(kx)^2=v^3$, this says that
+\[ \frac{\sigma_k(kx)}{k}\ge\frac{x}{\sqrt{1+0.51v^3}}\ge\frac{x\,b^2}{(v+b)^2}\ge\frac{x\,b^2}{(v+b)(v+\xi^2+b)}=\xi\,(H(v+\xi^2)-H(v)) . \]
+The second step uses $(1+0.51v^3)b^4\le(v+b)^4$ for $v\ge 0$. The right-hand sides telescope, and
+\[ S_L(x)\ge\xi\,(H((L+1)\xi^2)-H(\xi^2)) . \]
+Here $(L+1)\xi^2>\frac{6}{5\xi}>3.25$, so the first value of $H$ is at least $1.444$. The second is at most $\xi^2<0.137$. Hence $S_L(x)\ge 1.3\,\xi$. On the other hand $Kx>\pi-x>3.09$, so $\frac{2\sqrt{3}}{\sqrt{K}}<\frac{2\sqrt{3}}{\sqrt{3.09}}\,\xi^{3/2}<1.2\,\xi$. So $S_n(x)>0.1\,\xi>0$.
+\end{proof}
+
+\section{Near $\pi$}
+\begin{lemma}
+If $0<y\le\frac{1}{50}$, then $S_n(\pi-y)>0$ for all $n\ge 1$.
+\end{lemma}
+\begin{proof}
+By Lemma 3(a) we may assume $ny>\pi$. Put $R_j=(1+0.43j^3y^2)^{-1/2}$. We claim that
+\[ a_k-a_{k+1}\ge\frac{3}{10}\,y\,(R_{k+1}-R_{k+3})\qquad\text{if}\ k\ge 11\ \text{and}\ (k+1)y\le\frac{9}{10} . \tag{5} \]
+Let $z=ky$, $w=(k+1)y$, $g=\frac{\sigma_k(z)}{z}$ and $h=\frac{\sigma_{k+1}(w)}{w}$. Then $a_k=yg$ and $a_{k+1}=yh$. By (1) and (2), $\frac{1}{h^2}\le 1+0.43(k+1)w^2=\frac{1}{R_{k+1}^2}$. Let $E=\frac{1}{\sigma_k(z)^2}-\frac{1}{z^2}$, so that $E\ge\frac{k}{3}$. One more sine adds at least $\frac{1}{3}$, and with Lemma 1(d) this gives
+\[ \frac{1}{\sigma_{k+1}(w)^2}\ge\frac{1}{\sigma_k(w)^2}+\frac{1}{3}\ge\frac{1}{w^2}+E+\frac{1}{3} . \]
+Therefore
+\[ \frac{1}{h^2}-\frac{1}{g^2}\ge(w^2-z^2)E+\frac{w^2}{3}\ge\frac{3k^2+3k+1}{3}\,y^2\ge\frac{3}{10}(\frac{1}{R_{k+3}^2}-\frac{1}{R_{k+1}^2}) . \]
+The last step is the inequality $0.129\,(6k^2+24k+26)\le\frac{1}{3}(3k^2+3k+1)$, which holds for $k\ge 11$. Now $g\ge h\ge R_{k+1}\ge R_{k+3}$. For $s\ge t>0$ we have $s-t=(\frac{1}{t^2}-\frac{1}{s^2})\,W(s,t)$ with $W(s,t)=\frac{s^2t^2}{s+t}$ and $W(s,t)$ increasing in both variables. So $g-h\ge\frac{3}{10}(R_{k+1}-R_{k+3})$, which is (5).
+
+Let $J$ be the largest integer with $2Jy\le\frac{9}{10}$. Then $J\ge 5$ and $(2J+2)y>\frac{9}{10}$. By Lemma 3(a), $S_{10}(\pi-y)\ge 0$. Adding (5) for $k=11,13,\dots,2J-1$ gives
+\[ S_{2J}(\pi-y)\ge\frac{3}{10}\,y\,(R_{12}-R_{2J+2}) . \]
+Since $y\le\frac{1}{50}$, we have $R_{12}\ge(1+\frac{0.43\cdot 12^3}{2500})^{-1/2}>0.877$ and $R_{2J+2}\le(1+0.43\cdot 0.9^3\cdot 50)^{-1/2}<0.246$, so $S_{2J}(\pi-y)>0.189\,y$. By Lemma 3(c) the rest of the sum costs at most $\frac{7\sqrt{3}}{2}(\frac{y}{\pi})^{3/2}<0.155\,y$, so $S_n(\pi-y)>0$.
+\end{proof}
+
+\section{The middle}
+It remains to treat $\frac{1}{20}\le x\le\pi-\frac{1}{50}$. We use $x$ itself up to $\frac{8}{5}$ and $y=\pi-x$ beyond that. The interval is cut into cells, 202 for $x$ and 610 for $y$.
+
+\textbf{One cell.} A cell is an interval of $t=\tan\frac{x}{2}$ with rational ends, and $c$ is the angle that belongs to its midpoint. The numbers $\sin kc$ are rational and are computed exactly. The nested sines are then enclosed step by step between integer multiples of $2^{-40}$, with Taylor polynomials for the sine and rounding in the safe direction. Each function $\frac{\sigma_k(kx)}{k}$ changes by at most $|x-c|$ between $c$ and $x$, so $|S_n(x)-S_n(c)|\le n|x-c|$.
+
+\textbf{All $n$.} For each cell there are numbers $n_0\le N$. For $n<n_0$ we have $nx\le\pi$, and all terms are at least $0$. For $n_0\le n\le N$ the computed lower bound is positive. For $n>N$ the lower bound for $S_N$ exceeds the tail bound of Lemma 2. For cells in $y$ the argument is the same, with (3) and Lemma 3 in place of Lemma 2. The largest $N$ that occurs is 45. All 812 cells pass, and with Lemmas 4 and 5 this proves Theorem 1. \qed
+
+\section{Formal verification}
+Theorem 1 has been proved in Lean 4 (version 4.37.1) with the library Mathlib. The statement is
+
+\begin{verbatim}
+theorem growing_depth_statement : ∀ (n : ℕ), 1 ≤ n → ∀ x : ℝ, 0 < x → x < Real.pi →
+    0 < ∑ k ∈ Finset.Icc 1 n, (Real.sin^[k]) ((k:ℝ) * x) / (k:ℝ)
+\end{verbatim}
+
+where \texttt{Real.sin\char94[k]} is the sine applied $k$ times. The proof uses only Lean's standard axioms, and the kernel itself carries out the computation for the 812 cells. It follows the text above, and the constants are the same. The tables of cells were produced by a separate program, which does not have to be trusted, since Lean checks every cell again. As a control we gave the checker a cell that is too wide, a tail bound that is too large and a list of cells in the wrong order, and Lean proves that it rejects each of them. The Lean files are in the same repository as those of \cite{nested}.
+
+\section{Remarks}
+\textbf{The infinite series.} By Lemma 1(a) the series $\sum\frac{\sigma_k(kx)}{k}$ converges absolutely and uniformly, so its sum is continuous on the whole real line. For fixed $x$ in $(0,\pi)$ the lower bounds above do not depend on $n$ once $n$ is large, so the sum of the series is also positive on $(0,\pi)$. Near $0$ the approximation $\frac{1}{\sigma_k(z)^2}\approx\frac{1}{z^2}+\frac{k}{3}$ suggests that it behaves like $Cx^{1/3}$ with
+\[ C=\int_0^{\infty}\frac{dv}{\sqrt{1+\frac{v^3}{3}}}\approx 4.04 . \]
+Numerical values are consistent with this. This paragraph is not part of the formal proof.
+
+\textbf{Other depths.} Let the $k$th term have depth $d_k$. The constant sequence $d_k=r$ gives positive sums exactly for $r\le 36$, and $d_k=k$ always does. A deep term followed by a shallow one can fail at once. For $n=2$ and small $y$,
+\[ \sigma_{d_1}(y)-\frac{1}{2}\sigma_{d_2}(2y)=(\frac{2d_2}{3}-\frac{d_1}{6})\,y^3+O(y^5), \]
+which is negative if $d_1>4d_2$, for example for $d_1=5$ and $d_2=1$. We do not know which sequences $d_1,d_2,\dots$ give positive sums for all $n$.
+
+\section*{Use of AI tools}
+The proof, including the formal one, was found and checked with substantial help from an AI system (Claude, made by Anthropic). It has not been reviewed by an outside mathematician.
+
+\begin{thebibliography}{99}
+\bibitem{deepmind} Google DeepMind, Formal Papers 2020, folder arxiv/2012.01423, theorem fejerSinSinSum\_pos in the file SinSinPositivity.lean, github.com/google-deepmind/formal-papers-2020, commit 85224ec, 5 December 2026.
+\bibitem{nested} C. Giavarini, Nested sine sums: a sharp lower bound and a sharp cutoff, preprint, December 2026, github.com/kiralityapps/nested-sine-sums.
+\bibitem{gronwall} T. H. Gronwall, \"Uber die Gibbssche Erscheinung und die trigonometrischen Summen $\sin x+\frac{1}{2}\sin 2x+\dots+\frac{1}{n}\sin nx$, Math. Ann. 72 (1912), 228--243.
+\bibitem{jackson} D. Jackson, \"Uber eine trigonometrische Summe, Rend. Circ. Mat. Palermo 32 (1911), 257--262.
+\bibitem{paris} R. B. Paris, On some Fej\'er-type trigonometric sums, arXiv:2012.01423 (2020).
+\end{thebibliography}
+\end{document}
